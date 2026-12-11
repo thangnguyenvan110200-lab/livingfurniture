@@ -1,3 +1,10 @@
+/* ===== Liquid Glass UI: helpers (modal, slideshow) ===== */
+var playing=true,lastFocus=null;
+function setPlay(on){playing=on;clearInterval(tm);if(on)tm=setInterval(function(){go((k+1)%3)},5500);var b=document.getElementById("pp");if(b){b.setAttribute("aria-pressed",on?"false":"true");b.setAttribute("aria-label",T[lang].pz[on?0:1]);b.classList.toggle("paused",!on)}}
+function openMd(){lastFocus=document.activeElement;var m=document.getElementById("md");m.classList.add("on");m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");document.body.style.overflow="hidden";setTimeout(function(){document.getElementById("mx").focus()},30)}
+function closeMd(keep){var m=document.getElementById("md");if(!m.classList.contains("on"))return;m.classList.remove("on");document.body.style.overflow="";if(!keep&&lastFocus&&lastFocus.focus)lastFocus.focus()}
+document.addEventListener("keydown",function(e){var m=document.getElementById("md");if(!m||!m.classList.contains("on"))return;if(e.key=="Escape"){closeMd();return}
+if(e.key=="Tab"){var f=m.querySelectorAll("a[href],button:not([disabled])");if(!f.length)return;var a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement==a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement==z){e.preventDefault();a.focus()}}});
 
 /* Ảnh thật: đặt file vào assets/img/ đúng tên dưới đây. Thiếu file thì tự dùng nền dự phòng. */
 var IMG={hero1:"assets/img/hero-kitchen.jpg",hero2:"assets/img/hero-vanity.jpg",hero3:"assets/img/hero-home.jpg",about:"assets/img/about-development.jpg",p1:"assets/img/cat-kitchen.jpg",p2:"assets/img/cat-vanity.jpg",p3:"assets/img/cat-home.jpg",p4:"assets/img/cat-outdoor.jpg",
@@ -20,7 +27,7 @@ export:'<path class="f" d="M6 40h52l-6 12H12z"/><path d="M14 30h30v10H14zM24 20h
 function bico(n){return'<svg class="bi" viewBox="0 0 64 64" aria-hidden="true">'+BI[n]+'</svg>'}
 function slot(k,sym,cls,ex){return'<div class="ph '+(cls||'')+'" data-k="'+k+'" role="img" aria-label="'+(ALT[k]||'')+'" style="background-image:'+(IMG[k]?'url('+IMG[k]+'),':'')+G[k]+';color:#1C4A48;'+(ex||'')+'"><svg class="bg" viewBox="0 0 900 520" preserveAspectRatio="xMidYMid slice"><use href="#'+sym+'"/></svg></div>'}
 var T={vi:{
-nav:["Tổng quan","Sản phẩm","Giải pháp","Năng lực","Đối tác","Liên hệ"],cta:"Liên hệ hợp tác",
+pz:["Tạm dừng trình chiếu","Phát trình chiếu"],nav:["Tổng quan","Sản phẩm","Giải pháp","Năng lực","Đối tác","Liên hệ"],cta:"Liên hệ hợp tác",
 h1:"Kết nối năng lực Việt Nam.<br><em>Vươn tới thị trường toàn cầu.</em>",hp:"Giải pháp sản xuất, phát triển sản phẩm và quản lý chuỗi cung ứng nội thất tích hợp dành cho các đối tác quốc tế.",
 c1:"Khám phá sản phẩm",c2:"Kết nối hợp tác",htags:[["layers","OEM / ODM"],["factory","Mạng lưới nhà máy"],["truck","Xuất khẩu & Logistics"]],sl:["TỦ BẾP","TỦ LAVABO","NỘI THẤT GIA ĐÌNH"],
 ah:"Không chỉ cung ứng sản phẩm.<br>Chúng tôi kiến tạo giải pháp.",ap1:"VHG Living Furniture là đơn vị kinh doanh thuộc Tập đoàn Việt Hồng, chuyên cung cấp giải pháp sản xuất và quản lý chuỗi cung ứng nội thất tích hợp.",ap2:"Thông qua mạng lưới đối tác sản xuất, năng lực phát triển sản phẩm và kinh nghiệm thương mại quốc tế, chúng tôi giúp khách hàng tối ưu chi phí, nâng cao hiệu quả vận hành và phát triển kinh doanh bền vững.",
@@ -37,7 +44,7 @@ cp:[["globe","Phát triển khách hàng quốc tế","Tìm kiếm và mở rộ
 oh:"Đồng hành cùng đối tác toàn cầu",op:"Living Furniture phục vụ khách hàng B2B quốc tế. Chúng tôi không bán lẻ và không phải một nhà máy đơn lẻ.",ot:[["store","International Retailers"],["tag","Furniture Brands"],["box","Wholesalers"],["truck","Distributors"],["globe","Importers"],["briefcase","Project Partners"]],
 ch:"Connecting Capabilities. Creating Value.",cs:"Kết nối năng lực – Kiến tạo giá trị.",ft:"Đối tác giải pháp chuỗi cung ứng nội thất tích hợp"},
 en:{
-nav:["Overview","Products","Solutions","Capabilities","Partners","Contact"],cta:"Partner with us",
+pz:["Pause slideshow","Play slideshow"],nav:["Overview","Products","Solutions","Capabilities","Partners","Contact"],cta:"Partner with us",
 h1:"Connecting Vietnam’s capabilities.<br><em>Reaching global markets.</em>",hp:"Integrated furniture manufacturing, product development and supply chain management for international partners.",
 c1:"Explore products",c2:"Connect with us",htags:[["layers","OEM / ODM"],["factory","Manufacturing network"],["truck","Export & Logistics"]],sl:["KITCHEN CABINET","BATHROOM VANITY","HOME FURNITURE"],
 ah:"More than supplying products.<br>We create solutions.",ap1:"VHG Living Furniture is a business unit of Viet Hong Group, providing integrated furniture manufacturing and supply chain management solutions.",ap2:"Through our manufacturing partner network, product development capability and international trade experience, we help customers optimize costs, improve operational efficiency and grow their business sustainably.",
@@ -100,9 +107,9 @@ kh:"Core capabilities",oh:"Growing with global partners",ch:"Connecting capabili
 var ids=["about","products","solutions","capability","partners","contact"],lang="vi",k=0,tm=null,$=function(i){return document.getElementById(i)};
 function R(){var t=T[lang],o="";
 $("nv").innerHTML=t.nav.map(function(n,i){return'<a href="#'+ids[i]+'">'+n+'</a>'}).join("");$("hcta").textContent=t.cta;
-document.querySelectorAll(".lang button").forEach(function(b){b.classList.toggle("on",b.dataset.l==lang)});document.documentElement.lang=lang;
+document.querySelectorAll(".lang button").forEach(function(b){b.classList.toggle("on",b.dataset.l==lang);b.setAttribute("aria-pressed",b.dataset.l==lang?"true":"false")});var mb=$("mbar");if(mb)mb.textContent=t.cta;document.documentElement.lang=lang;
 o+='<section class="hero" id="top">'+slot("hero1","kit","sl on".replace("sl on","")).replace('<div class="ph ','<div class="sl on"><div class="ph ')+'</div>'+slot("hero2","van").replace('<div class="ph ','<div class="sl"><div class="ph ')+'</div>'+slot("hero3","home").replace('<div class="ph ','<div class="sl"><div class="ph ')+'</div>';
-o+='<div class="hc"><div class="eb" style="color:var(--sand)">VHG LIVING FURNITURE</div><h1>'+t.h1+'</h1><p>'+t.hp+'</p><div class="cta"><a class="btn" href="#products">'+t.c1+'</a><a class="btn o" href="#contact">'+t.c2+'</a></div><div class="tags">'+t.htags.map(function(x){return tag(x[0],x[1])}).join("")+'</div></div><div class="dots"><button class="on"></button><button></button><button></button><span id="hl" style="margin-left:10px;opacity:.85">'+t.sl[0]+'</span></div></section>';
+o+='<div class="hc"><div class="eb" style="color:var(--sand)">VHG LIVING FURNITURE</div><h1>'+t.h1+'</h1><p>'+t.hp+'</p><div class="cta"><a class="btn" href="#products">'+t.c1+'</a><a class="btn o" href="#contact">'+t.c2+'</a></div><div class="tags">'+t.htags.map(function(x){return tag(x[0],x[1])}).join("")+'</div></div><div class="dots"><button class="pp glass-clear" id="pp" type="button" aria-label="'+t.pz[0]+'" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pa" d="M8 5v14M16 5v14"/><path class="i-pl" d="M7 5l12 7-12 7z"/></svg></button><button class="on" type="button" aria-label="Slide 1"></button><button type="button" aria-label="Slide 2"></button><button type="button" aria-label="Slide 3"></button><span id="hl" style="margin-left:10px;opacity:.85">'+t.sl[0]+'</span></div></section>';
 o+='<section id="about"><div class="w hd2"><div class="eb">'+t.eb[0]+'</div><h2>'+t.ah+'</h2></div><div class="w sp">'+slot("about","home","rv").replace('style="','style="').replace("viewBox=\"0 0 900 520\"","viewBox=\"0 0 800 1000\"")+'<div class="rv"><p class="first">'+t.ap1+'</p><p>'+t.ap2+'</p><div class="tags" style="margin-top:22px">'+t.atag.map(function(x){return tag(x[0],x[1],1)}).join("")+'</div><div class="st">'+t.st.map(function(s){return'<div><b>'+s[0]+'</b><span>'+s[1]+'</span></div>'}).join("")+'</div></div></div></section>';
 o+='<section class="ph3"><div class="w"><div class="eb">'+t.eb[1]+'</div><h2 style="margin-bottom:46px">'+t.ph+'</h2>'+t.pl.map(function(p){return'<div class="big"><h3>'+p[0]+'</h3><div><h4>'+ico(p[2])+p[1]+'</h4><p>'+p[3]+'</p></div></div>'}).join("")+'</div></section>';
 o+='<section><div class="w"><div class="eb">'+t.eb[2]+'</div><h2>'+t.vh+'</h2><div class="vals">'+t.vs.map(function(v,i){return'<div class="v"><i>0'+(i+1)+'</i>'+ico(v[0])+'<b>'+(lang=="vi"?v[2]:v[1])+'</b><span>'+v[3]+'</span></div>'}).join("")+'</div></div></section>';
@@ -129,16 +136,17 @@ $("cf").onsubmit=function(e){e.preventDefault();var f=this,bad=null;["f-n","f-c"
 var v=function(n){return f.elements[n].value.trim()},sub="Partnership request – "+v("company")+(v("product")?" – "+v("product"):""),body=[t.fn+": "+v("name"),t.fco+": "+v("company"),t.fe+": "+v("email"),t.fca+": "+(v("product")||"-"),t.fv+": "+(v("volume")||"-"),"",v("message")].join("\n");
 location.href="mailto:contact@vhg.vn?subject="+encodeURIComponent(sub)+"&body="+encodeURIComponent(body);$("fok").textContent=t.fok};
 chk(document);
-document.querySelectorAll(".pc").forEach(function(c){c.onclick=function(){var i=+c.dataset.i,p=t.pr[i];$("mn").textContent=t.cat+" 0"+(i+1);$("mh").textContent=p[0];$("mp").textContent=p[1];$("ml").innerHTML=p[2].map(function(x){return tag(x[0],x[1],1)}).join("");$("mc").textContent=t.rq;$("mc").dataset.p=p[0];$("mi").outerHTML=slot("p"+(i+1),["kit","van","home","out"][i]).replace('class="ph ','id="mi" class="ph ');chk($("md"));$("md").classList.add("on")}});
-var sl=document.querySelectorAll(".sl"),dt=document.querySelectorAll(".dots button");
-function go(n){sl[k].classList.remove("on");dt[k].classList.remove("on");k=n;sl[k].classList.add("on");dt[k].classList.add("on");$("hl").textContent=T[lang].sl[k]}
-dt.forEach(function(b,i){b.onclick=function(){go(i)}});clearInterval(tm);tm=setInterval(function(){go((k+1)%3)},5500);
+document.querySelectorAll(".pc").forEach(function(c){c.onclick=function(){var i=+c.dataset.i,p=t.pr[i];$("mn").textContent=t.cat+" 0"+(i+1);$("mh").textContent=p[0];$("mp").textContent=p[1];$("ml").innerHTML=p[2].map(function(x){return tag(x[0],x[1],1)}).join("");$("mc").textContent=t.rq;$("mc").dataset.p=p[0];$("mi").outerHTML=slot("p"+(i+1),["kit","van","home","out"][i]).replace('class="ph ','id="mi" class="ph ');chk($("md"));openMd()}});
+var sl=document.querySelectorAll(".sl"),dt=document.querySelectorAll(".dots button:not(.pp)");
+function go(n){sl[k].classList.remove("on");dt[k].classList.remove("on");k=n;sl[k].classList.add("on");dt.forEach(function(b,j){b.setAttribute("aria-current",j==k?"true":"false")});dt[k].classList.add("on");$("hl").textContent=T[lang].sl[k]}
+dt.forEach(function(b,i){b.onclick=function(){go(i);setPlay(false)}});$("pp").onclick=function(){setPlay(!playing)};setPlay(playing&&!matchMedia("(prefers-reduced-motion:reduce)").matches);
 var io=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting)x.target.classList.add("in")})},{threshold:.15});
 document.querySelectorAll(".rv,.big").forEach(function(e){io.observe(e)})}
+(function(){var a=document.createElement("a");a.id="mbar";a.className="mbar glass";a.href="#contact";document.body.appendChild(a)})();
 R();
 document.querySelectorAll(".lang button").forEach(function(b){b.onclick=function(){lang=b.dataset.l;R()}});
-$("mx").onclick=function(){$("md").classList.remove("on")};$("md").onclick=function(e){if(e.target==this)this.classList.remove("on")};$("mc").onclick=function(){$("md").classList.remove("on");var s=$("f-p");if(s&&this.dataset.p)s.value=this.dataset.p;setTimeout(function(){var n=$("f-n");if(n)n.focus({preventScroll:true})},700)};
-$("hm").onclick=function(){$("nv").classList.toggle("o")};$("nv").onclick=function(){$("nv").classList.remove("o")};
+$("mx").onclick=function(){closeMd()};$("md").onclick=function(e){if(e.target==this)closeMd()};$("mc").onclick=function(){closeMd(true);var s=$("f-p");if(s&&this.dataset.p)s.value=this.dataset.p;setTimeout(function(){var n=$("f-n");if(n)n.focus({preventScroll:true})},700)};
+$("hm").onclick=function(){var o=$("nv").classList.toggle("o");this.setAttribute("aria-expanded",o?"true":"false")};$("nv").onclick=function(){$("nv").classList.remove("o");$("hm").setAttribute("aria-expanded","false")};
 var hd=$("hd");function sc(){hd.classList.toggle("s",scrollY>60);var c="";document.querySelectorAll("section[id]").forEach(function(s){if(scrollY>=s.offsetTop-140)c=s.id});document.querySelectorAll("nav a").forEach(function(a){a.classList.toggle("on",a.getAttribute("href")=="#"+c)})}
 sc();addEventListener("scroll",sc);
 
